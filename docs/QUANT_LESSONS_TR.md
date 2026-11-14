@@ -1,0 +1,58 @@
+# Saha Notları: 1 Dolar Riske Atmadan Önceki 12 Sessiz Tuzak
+
+> Olasılık tahmin motorları, çok-ajanlı Karmaşık Uyarlanabilir Sistem (CAS) piyasa simülasyonları ve çoklu-varlık icra denetimlerinden çıkarılmış gerçek başarısızlık anatomileri.
+
+---
+
+## Kategori A — İstatistik ve Kalibrasyon Tuzakları
+
+### 1. Çizmek ≠ Sermaye Onaylamak
+Bir tahmin motoru görselleştirme için her zaman olasılık yelpazesi çizebilir. **Yelpaze çizmek sermaye tahsisi hakkı vermez.** Örneklem-dışı dilimlerde ampirik kapsama bandı (ör. %50 bandın gerçekte ~%50 outcome yakalaması) ve proper skorlama (**CRPS**) geçmedikçe sermaye çarpanı **0.0** kalmalıdır.
+
+### 2. Negatif Kontrol Eksikliği (Saf Gürültüyü Ödüllendirmek)
+Topluluk yollarını yeniden ağırlıklandırırken veya gating parametresi $\lambda$ ayarlarken dağılımın daralması (Kish ESS düşüşü) bilgi içermeyen rastgele veride bile şans eseri ortalama CRPS veya Sharpe iyileşmesi üretebilir.
+- **Çözüm:** Çıplak ortalama kıyaslaması yasaktır. Eşli Diebold-Mariano / HAC testi + saf gürültü üzerinde negatif kontrol testi (`negative_control_gate`) zorunludur.
+
+### 3. Bileşik Modellerde Varyans Çift-Sayımı (Bates Tuzağı)
+Sıçramalı serilerde uzun vadeli difüzif varyans $\theta = \mathrm{ort}(r^2)$ olarak alınırsa, $\theta$ **zaten sıçrama varyansını içerir**. Üzerine ayrı sıçrama terimi eklemek aynı varyansı iki kez enjekte eder ve dağılımın ortasını boşaltır.
+- **Çözüm:** Yerel bipower ölçek taramasıyla sıçramaları ayıklayıp yerel medyanla değiştirdikten sonra difüzif varyansı tahmin et (`bates_jump_stripped_variance`).
+
+### 4. Kalibresiz Kelly / `conf²` Kaldıraç Yanılsaması
+Kelly formülü $f^* = \frac{p(b+1)-1}{b}$ yalnızca $p$ **gerçek kalibre olasılık** olduğunda optimaldir. Aşırı güvenli tahminlere Kelly veya `conf²` uygulamak kenar yaratmaz — tahmin hatasını kaldıraçla çarpıp geometrik büyümeyi batırır (`uncalibrated_kelly_fraction`).
+
+---
+
+## Kategori B — Gelecek Sızıntısı, Veri ve Hayatta Kalma Tuzakları
+
+### 5. Tüm Örneklem Normalizasyonu ve Kaydırılmamış Medyanlar
+Özellik ölçeklemede (`median`, `mean`, `std`) gelecek barları da gören sabit/merkezi istatistik kullanmak, geç dönem rejim şoklarını geçmişe sızdırır (`causal_expanding_median` yalnızca `[:t]` dilimini görür).
+
+### 6. Delist Buharlaşması (Hayatta Kalma Yanılsaması)
+Borsadan düşen varlığı terminal barda sessizce `0.0` ile maskelemek, özellikle dip-avcılığı / ortalamaya dönüş stratejilerinde `-80% / -92%` gibi gerçek çöküş kayıplarını saklar (`survivorship_mtm_step` terminal kaybı bilanço adımına yazar).
+
+### 7. Eksik Skorları `NaN -> 0.0` İle Zehirlemek
+Aktif olmayan varlıkları kesitsel z-skordan *önce* sıfırlamak, ortalamayı sıfıra çeker ve standart sapmayı bozar. Kesitsel normalizasyon boyunca maskeli girişler `NaN` korunmalıdır (`cross_sectional_zscore`).
+
+---
+
+## Kategori C — Mühendislik ve Sözleşme Sessizlikleri
+
+### 8. Uygulanamaz Optimizatörün Sessizce `1/N` Döndürmesi
+Kapasite uçurumu nedeniyle amaç fonksiyonu $-\infty$ döndürdüğünde, başlangıç noktası `w0 = 1/N` uygulanamazsa `-inf > -inf` koşulu `False` olur. Döngü hiçbir adım atmadan kırılır ve `"yakınsadı"` sanılan **`1/N` eşit ağırlık** sessizce geri döner!
+- **Çözüm:** Başlangıç brüt ölçeğini ikili aramayla uygulanabilir bölgeye çek veya açık başarısızlık bayrağı dön (`projected_ascent_with_feasibility`).
+
+### 9. Kendinden Türetilen Eksik Şema Alanı (`getattr(..., 0.0)`)
+Sözleşmede `mid` alanı eksik kaldığında `mid = microprice / (1 + getattr(..., 0.0)); dev = microprice/mid - 1` çökmeden her zaman tam `0.0` üretir ve mikroyapı faktörünü aylarca sessiz ölü yola çevirir.
+
+### 10. "Testler Geçiyor" Altında Sessiz Model Kayması
+Yeni bir deneysel katman eklendikten sonra birim testlerinin geçmesi, doğrulanmış davranışın korunduğu anlamına gelmez. Altın çıktı kilidi (`check_temporal_truncation`) ve opt-in bayrak şarttır.
+
+---
+
+## Kategori D — İcra, Ciro ve Tahsis Tuzakları
+
+### 11. Mikroyapı IC'si vs Gerçekleşen Net Kâr + İyimser Maker Çıkışı
+Tick düzeyinde pozitif IC'ye sahip bir sinyal; VIP0 Taker komisyonu, yarım-spread ve gecikme altında net ekside erir (`ExecutionCourt`). Ayrıca stop-loss ve horizon kapanışlarını ücretsiz Maker varsaymak tail maliyetini gizler (`symmetric_exit_shield=True`). Benzer şekilde yüksek IC'li hızlı sinyaller ~4–10 bps sürtünmenin üzerinde düşük cirolu yavaş trend sinyallerine yenilir.
+
+### 12. Düz Kitapta Ters-Vol ve Çift Volatilite Normalizasyonu Paradoksu
+Ters-volatilite "varyans = risk" varsayar. Çoğu gün düz duran bir kitapta düşük varyans riski değil **hareketsizliği** ölçer; tabansız `1/vol`, sermayenin %50+'sını düz kitaba yığıp günlük gürültüyle ciro ücreti yakar (`04_double_vol_norm_paradox.py`). Zaten vol-ölçeklenmiş bacakları ikinci kez ters-vol/ERC ile ezmek de çeşitlendirmeyi bozar.
