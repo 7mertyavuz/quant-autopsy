@@ -1,4 +1,4 @@
-# Field Notes: 12 Silent Traps Before Risking $1
+# Field Notes: 17 Silent Traps Before Risking $1
 
 > Distilled from real post-mortems across probabilistic forecasting systems, multi-agent Complex Adaptive System (CAS) market simulations, and multi-asset execution audits.
 
@@ -59,3 +59,22 @@ A signal with genuinely positive tick-level Information Coefficient can bleed co
 
 ### 12. The Flat-Book & Double Vol-Normalization Paradox
 Inverse-volatility weighting assumes variance equals risk. For a near-flat or low-variance book (e.g., slow carry), realized variance measures *inactivity*, causing unfloored `1/vol` to dump >50% of capital into the quietest book (`04_double_vol_norm_paradox.py`) while daily vol jitter bleeds turnover fees. Likewise, re-normalizing already volatility-scaled legs distorts intended risk budgets vs simple capped or equal `1/K` slices.
+
+---
+
+## Category E — Multi-Horizon, Correlation & Exit Traps
+
+### 13. Ephemeral Lead-Lag Noise Flooding Rankers
+High-frequency cross-asset lead-lag pairs with small in-sample correlations (`|r| ~ 0.01–0.04`) and near-zero out-of-sample persistence poison linear or tree rankers when injected as features (`07_ephemeral_correlation_noise.py`). They dilute genuine structural predictors, increase rank churn, and flip out-of-sample Sharpe negative.
+
+### 14. The "Correlation Compass" Exclusion & Hedging Fallacy
+Forcing top-rank selection to deduplicate correlated leaders (`rho >= 0.50`) or biasing the short leg toward positive correlation with long holdings looks prudent in covariance textbooks, yet backfires during real sector rotations: genuine sector winners *must* co-move, so pruning them swaps leaders for flat laggards (`07_ephemeral_correlation_noise.py`). **Rule:** Use correlation as a tail-risk circuit breaker, not as a substitute for cross-sectional alpha selection.
+
+### 15. The Monolithic Multi-Horizon "Soup" & Flow-Pullback Cancellation
+Additively blending fast order-flow imbalance and slower structural pullback signals into a single score causes **destructive interference** (`08_destructive_horizon_soup.py`). A healthy pullback inside an uptrend inherently exhibits negative short-term flow at the dip entry; subtracting negative flow cancels valid pullbacks and injects sub-threshold churn. Keep incompatible half-lives in **orthogonal non-interfering sleeves**.
+
+### 16. Early Breakeven Free-Roll Choke & Convex Pyramiding Near Mean-Reversion Peaks
+Tightening stops to `+0.5%` early ("never let a winner turn red") or capping take-profits aggressively chokes normal mid-trade retracements on right-tail winners without reducing portfolio MaxDD (`09_early_breakeven_and_pyramid_trap.py`). Conversely, pyramiding `2x` notional into already-extended swings places peak exposure directly ahead of mean-reversion peaks, sharply amplifying drawdown.
+
+### 17. Chasing Waterfall Cascades & The Uncalibrated Sigmoid Dead-Zone
+Blindly shorting severe multi-bar liquidation waterfalls hits violent V-shaped short-covering squeezes (`~31%` win rate, negative net expectancy in `10_waterfall_short_and_sigmoid_deadzone.py`). Separately, feeding small unnormalized online dot products `w^T f` into a fixed sigmoid locks adaptive gates inside `[0.37, 0.52]` ("dead-zone"), while centering rewards around `mean(r)` on right-skewed trade payoffs makes most updates negative and systematically under-sizes positions below `1.0x`. Use causal rolling logit z-scores and zero-centered bounded reward transforms.

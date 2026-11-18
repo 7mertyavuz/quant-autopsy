@@ -1,4 +1,4 @@
-# Saha Notları: 1 Dolar Riske Atmadan Önceki 12 Sessiz Tuzak
+# Saha Notları: 1 Dolar Riske Atmadan Önceki 17 Sessiz Tuzak
 
 > Olasılık tahmin motorları, çok-ajanlı Karmaşık Uyarlanabilir Sistem (CAS) piyasa simülasyonları ve çoklu-varlık icra denetimlerinden çıkarılmış gerçek başarısızlık anatomileri.
 
@@ -56,3 +56,22 @@ Tick düzeyinde pozitif IC'ye sahip bir sinyal; VIP0 Taker komisyonu, yarım-spr
 
 ### 12. Düz Kitapta Ters-Vol ve Çift Volatilite Normalizasyonu Paradoksu
 Ters-volatilite "varyans = risk" varsayar. Çoğu gün düz duran bir kitapta düşük varyans riski değil **hareketsizliği** ölçer; tabansız `1/vol`, sermayenin %50+'sını düz kitaba yığıp günlük gürültüyle ciro ücreti yakar (`04_double_vol_norm_paradox.py`). Zaten vol-ölçeklenmiş bacakları ikinci kez ters-vol/ERC ile ezmek de çeşitlendirmeyi bozar.
+
+---
+
+## Kategori E — Çoklu Zaman Ufku, Korelasyon ve Çıkış Tuzakları
+
+### 13. Geçici Lead-Lag Gürültüsünün Sıralayıcıları Zehirlemesi
+Örneklem-içi küçük (`|r| ~ 0.01–0.04`) ve örneklem-dışı kalıcılığı sıfıra yakın çapraz-varlık öncül/ardıl (lead-lag) ilişkileri kesitsel bir sıralayıcıya eklendiğinde gerçek yapısal sinyalleri seyreltir, pozisyon değişim maliyetini şişirir ve örneklem-dışı Sharpe'ı eksiye çevirir (`07_ephemeral_correlation_noise.py`).
+
+### 14. "Korelasyon Pusulası" Eleme ve Zorla Hedge Yanılgısı
+Korelasyonlu sektör liderlerini elemek (`rho >= 0.50`) veya Short bacağını özellikle Long sepetle yüksek korelasyonlu varlıklara kaydırmak kâğıt üstünde çeşitlendirme gibi görünse de gerçek sektör rotasyonlarında liderlerin zaten birlikte hareket etmesi gerekir; bu müdahale liderler yerine zayıf takipçileri seçtirir (`07_ephemeral_correlation_noise.py`). **Kural:** Korelasyonu yön seçici pusula değil, sistemik risk freni olarak kullanın.
+
+### 15. Tek Potada "Çorba Model" ve Akış–Geri Çekilme İptali
+Kısa ömürlü ani emir akışı ile daha yavaş yapısal geri çekilme (pullback) sinyallerini tek bir doğrusal skorda toplamak **yıkıcı girişime** yol açar (`08_destructive_horizon_soup.py`). Yükselen trenddeki sağlıklı bir geri çekilme anında anlık akış doğası gereği negatiftir; iki sinyali toplamak geçerli girişleri iptal eder ve komisyon yakar. Çözüm, uyumsuz zaman ölçeklerini birbirine karışmayan ortogonal ceplerde tutmaktır.
+
+### 16. Erken Başabaş Boğması ve Zirve Yakınında Konveks Piramit Tuzağı
+Kârı korumak için stop seviyesini erken `+0.5%` başabaşa çekmek veya kâr-al tavanını daraltmak, sağ-kuyruk kazananların normal volatil nefes almalarında erken stop olmaya yol açar ve portföy MaxDD'sini düşürmez (`09_early_breakeven_and_pyramid_trap.py`). Tersine, uzamış fiyatlara `+5.5%` sonrası agresif `2x` piramit eklemek zirve riskini ortalamaya dönüş alanının tam önüne yığarak MaxDD'yi katlar.
+
+### 17. Şelale Düşüşlerini Shortlama ve Kalibresiz Sigmoid Ölü Bölgesi
+Sert çoklu-bar çöküş şelalelerini körlemesine shortlamak şiddetli V-dönüş squeeze tuzaklarına yakalanır (`~%31` kazanma oranı, net eksi getiri — `10_waterfall_short_and_sigmoid_deadzone.py`). Ayrıca küçük ölçekli çevrimiçi ağırlık çarpımlarını `w^T f` z-skoru olmadan sabit sigmoide sokmak kapıyı `[0.37, 0.52]` "ölü bölgesine" kilitlerken, sağa çarpık getirilerden ham `mean(r)` çıkarmak güncellemelerin çoğunu negatife çevirip kaldıraç çarpanını sistematik olarak `1.0x` altına bastırır. Nedensel kayan z-skoru ve sıfır-merkezli sınırlı ödül dönüşümü kullanın.

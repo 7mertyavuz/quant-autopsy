@@ -8,7 +8,7 @@
 
 <br/>
 
-![tests](https://img.shields.io/badge/tests-22%20passing-2ea44f?style=flat-square)
+![tests](https://img.shields.io/badge/tests-26%20passing-2ea44f?style=flat-square)
 ![python](https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square&logo=python&logoColor=white)
 ![license](https://img.shields.io/badge/license-MIT-black?style=flat-square)
 ![data](https://img.shields.io/badge/data-100%25%20synthetic%20%2F%20reproducible-8b5cf6?style=flat-square)
@@ -51,6 +51,10 @@ Run the entire suite in under 3 seconds via `PYTHONPATH=src:examples python exam
 | **04** | [`04_double_vol_norm_paradox.py`](examples/04_double_vol_norm_paradox.py) | Unfloored Inverse-Vol on a near-flat leg vs Equal `1/K` | Equal `1/K` delivers **`+1.527`** net Sharpe vs unfloored `InvVol` collapsing to **`+0.452`** by dumping **`52.7%`** weight into the noisy near-flat leg |
 | **05** | [`05_blind_funding_squeeze_trap.py`](examples/05_blind_funding_squeeze_trap.py) | Blindly shorting extreme negative funding vs trend confirmation | Blind carry shorts wipe out (`-100.0%`, worst bar `-30.76%`, `DSR=0.0`) vs trend-confirmed carry shorts (`worst bar -8.76%`, `DSR=1.0`, Paired DM `t=12.612, p≈0`) |
 | **06** | [`06_rough_path_shock_detection.py`](examples/06_rough_path_shock_detection.py) | Asynchronous 2nd-order Lévy Area + Stiefel shock detector | Passes **3/3** stylized facts (`kurt=16.68`, `lev=-0.233`); causal Rough-Path detector reaches **`92.7%`** cascade recall at **`1.78%`** calm false-alarm rate (`peak z=19.1`) |
+| **07** | [`07_ephemeral_correlation_noise.py`](examples/07_ephemeral_correlation_noise.py) | Ephemeral lead-lag noise & "Correlation Compass" exclusion/hedging | Spurious lead-lag (`IS +0.0426 -> OOS -0.0829`) drags ranker OOS Sharpe from **`+2.546`** down to **`-10.664`** (`DM t=+6.461`); pruning correlated leaders cuts Sharpe (`+1.006 -> +0.776`) and correlation-hedging shorts drops it to `+0.793` |
+| **08** | [`08_destructive_horizon_soup.py`](examples/08_destructive_horizon_soup.py) | Monolithic additive horizon soup vs orthogonal signal sleeves | During dips, slow pullback and fast flow negatively correlate (`-0.4849`): slow-only gets **`+1.768`** Sharpe, monolithic additive blending drops to **`-0.924`**, flow-vetoed pullback hits **`-1.487`**, while orthogonal sleeves achieve **`+4.457`** (`DM p=0.000554`) |
+| **09** | [`09_early_breakeven_and_pyramid_trap.py`](examples/09_early_breakeven_and_pyramid_trap.py) | Early breakeven free-roll choke, tight TP caps & convex pyramiding | Baseline wide tail delivers **`+69.4%`** (`MaxDD -39.1%`, `SR +0.452`); early `+0.5%` breakeven choke drops to **`+20.4%`** (`MaxDD -42.6%`); tight TP caps at **`+6.6%`**; `2x` pyramiding near overextension spikes MaxDD to **`-72.0%`** |
+| **10** | [`10_waterfall_short_and_sigmoid_deadzone.py`](examples/10_waterfall_short_and_sigmoid_deadzone.py) | Blind waterfall cascade shorts & uncalibrated sigmoid dead-zone | Chasing 3-bar waterfalls short yields **`30.6%`** win rate and **`-74.35%`** net return; unnormalized `w^T f` + `mean(r)` reward locks gate sigmoid inside **`[0.374, 0.523]`** and suppresses **`96.8%`** of bars `< 1.0x` (mean `0.928x`) vs causal z-score **`[0.028, 0.960]`** |
 
 ---
 
@@ -67,11 +71,11 @@ Run the entire suite in under 3 seconds via `PYTHONPATH=src:examples python exam
 
 ---
 
-## 📖 Field Notes: The 12 Silent Traps
+## 📖 Field Notes: The 17 Silent Traps
 
 Read the full curated post-mortem handbook:
-- 🇬🇧 **[12 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
-- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 12 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
+- 🇬🇧 **[17 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
+- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 17 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
 
 Highlights covered in code & docs:
 1. **Charting ≠ Approving Capital** — draw fans freely, deploy `0.0` capital unless OOS empirical coverage & proper CRPS pass.
@@ -79,6 +83,9 @@ Highlights covered in code & docs:
 3. **Jump Variance Double-Counting** — computing $\theta = \mathrm{mean}(r^2)$ *and* adding discrete jumps injects tail variance twice.
 4. **Silent `-inf` Optimizer Fallback to `1/N`** — constrained gradient ascent starting infeasible fails `-inf > -inf` and quietly returns naive `1/N`.
 5. **Double Vol-Normalization & Flat-Book Traps** — variance measures inactivity, not risk, on quiet/carry legs.
+6. **Non-Additive Timescales** — mixing negative dip flow with slow pullbacks cancels both edges; isolate incompatible half-lives orthogonally.
+7. **Correlation as Risk Brake, Not Alpha Compass** — pruning correlated sector leaders swaps winners for flat laggards.
+8. **Uncalibrated Gate Dead-Zones** — normalize logits with causal rolling z-scores and avoid subtracting raw `mean(r)` on right-skewed returns.
 
 ---
 
@@ -89,10 +96,10 @@ git clone https://github.com/7mertyavuz/quant-autopsy.git
 cd quant-autopsy
 pip install -e ".[dev]"
 
-# Run the full test suite (22 unit + smoke tests)
+# Run the full test suite (26 unit + smoke tests)
 pytest tests/ -ra
 
-# Run all 6 reproducible failure autopsies
+# Run all 10 reproducible failure autopsies
 PYTHONPATH=src:examples python examples/run_all.py
 
 # Or inspect any individual autopsy

@@ -1,4 +1,4 @@
-"""Run all six reproducible quantitative autopsies and print an executive summary."""
+"""Run all reproducible quantitative autopsies and print an executive summary."""
 from __future__ import annotations
 
 import importlib
@@ -11,6 +11,10 @@ MODULES = [
     "04_double_vol_norm_paradox",
     "05_blind_funding_squeeze_trap",
     "06_rough_path_shock_detection",
+    "07_ephemeral_correlation_noise",
+    "08_destructive_horizon_soup",
+    "09_early_breakeven_and_pyramid_trap",
+    "10_waterfall_short_and_sigmoid_deadzone",
 ]
 
 
@@ -59,6 +63,38 @@ def main() -> None:
                 f"  StylizedFacts={res['stylized_facts_score']} | "
                 f"CrashRecall={res['crash_recall_pct']}% (CalmFPR={res['calm_false_positive_pct']}%) | "
                 f"OverconfGate={res['overconfident_capital_mult']} vs Calibrated={res['calibrated_capital_mult']}"
+            )
+        elif mod_name == "07_ephemeral_correlation_noise":
+            ll = res["leadlag_poisoning"]
+            cc = res["correlation_compass_fallacy"]
+            print(
+                f"  LeadLag OOS IC: Clean={ll['clean_oos_ic']:+.4f} vs Poisoned={ll['poisoned_oos_ic']:+.4f} "
+                f"(Sharpe {ll['clean_oos_sharpe']:+.3f} vs {ll['poisoned_oos_sharpe']:+.3f}) | "
+                f"TopK={cc['unconstrained_top_k']['ann_sharpe']:+.3f} vs CorrDedup={cc['corr_dedup_leaders']['ann_sharpe']:+.3f}"
+            )
+        elif mod_name == "08_destructive_horizon_soup":
+            print(
+                f"  Corr(slow,fast)={res['corr_slow_vs_fast']:+.4f} | "
+                f"SlowOnly={res['slow_only']['ann_sharpe']:+.3f} vs Soup={res['monolithic_additive_soup']['ann_sharpe']:+.3f} "
+                f"vs Orthogonal={res['orthogonal_sleeves']['ann_sharpe']:+.3f} (DM p={res['dm_p_orth_vs_soup']})"
+            )
+        elif mod_name == "09_early_breakeven_and_pyramid_trap":
+            b = res["wide_tail_baseline"]
+            be = res["early_breakeven_choke"]
+            pyr = res["convex_pyramiding_2x"]
+            print(
+                f"  Baseline Cum={b['cum_pct']:+.1f}% (DD={b['max_dd_pct']:+.1f}%, SR={b['sharpe']:+.3f}) | "
+                f"EarlyBE Cum={be['cum_pct']:+.1f}% (DD={be['max_dd_pct']:+.1f}%) | "
+                f"Pyramid2x DD={pyr['max_dd_pct']:+.1f}% (SR={pyr['sharpe']:+.3f})"
+            )
+        elif mod_name == "10_waterfall_short_and_sigmoid_deadzone":
+            wf = res["waterfall_cascade_short"]
+            raw = res["sigmoid_deadzone"]["raw_deadzone_mean_centered"]
+            zsc = res["sigmoid_deadzone"]["causal_zscore_zero_centered"]
+            print(
+                f"  WaterfallShort WR={wf['win_rate_pct']}% (Cum={wf['net_cum_pct']:+.1f}%) | "
+                f"RawGate sig={raw['sigmoid_range']} (avg={raw['avg_multiplier']:.3f}x, <1x={raw['frac_below_1x_pct']}%) vs "
+                f"ZScore sig={zsc['sigmoid_range']}"
             )
         print()
 
