@@ -1,4 +1,4 @@
-# Field Notes: 17 Silent Traps Before Risking $1
+# Field Notes: 22 Silent Traps Before Risking $1
 
 > Distilled from real post-mortems across probabilistic forecasting systems, multi-agent Complex Adaptive System (CAS) market simulations, and multi-asset execution audits.
 
@@ -78,3 +78,22 @@ Tightening stops to `+0.5%` early ("never let a winner turn red") or capping tak
 
 ### 17. Chasing Waterfall Cascades & The Uncalibrated Sigmoid Dead-Zone
 Blindly shorting severe multi-bar liquidation waterfalls hits violent V-shaped short-covering squeezes (`~31%` win rate, negative net expectancy in `10_waterfall_short_and_sigmoid_deadzone.py`). Separately, feeding small unnormalized online dot products `w^T f` into a fixed sigmoid locks adaptive gates inside `[0.37, 0.52]` ("dead-zone"), while centering rewards around `mean(r)` on right-skewed trade payoffs makes most updates negative and systematically under-sizes positions below `1.0x`. Use causal rolling logit z-scores and zero-centered bounded reward transforms.
+
+---
+
+## Category F — Multiple-Testing, Regime Complexity & Live Execution Traps
+
+### 18. Narrow-Pool DSR Illusion & Complexity Creep Without Fresh OOS Proof
+Computing the Deflated Sharpe Ratio (DSR) using the Sharpe standard deviation ($\sigma_{\text{SR}}$) of only a narrow single-script cluster of similar candidates artificially compresses dispersion and inflates DSR to `1.00`. Pooling across the full cumulative trial history exposes true statistical fragility (e.g., falling below the `0.95` institutional bar). Likewise, re-enabling complex or high-leverage legacy modules solely for historical in-sample Sharpe lift when they contribute `0.00 pp` on fresh out-of-sample data is pure selection bias; keep unverified modules in **shadow mode** without live order authority.
+
+### 19. Bit-Exact Replay Parity ≠ Market Realism & Testnet Markout Illusion
+`$0.000000` live-vs-replay parity, hundreds of passing unit tests, and zero-drop WebSocket uptime prove **software determinism**, not positive expected financial return. Similarly, positive passive (`GTX`) markout measured on thin, artificial Testnet/Demo order books (`25–150+ bp` spreads) does not represent Mainnet adverse selection; true execution edge and markout can only be measured on Mainnet over statistically meaningful fill counts.
+
+### 20. Low-Beta Slot Concentration in Unconstrained Beta-Neutral Weighting
+Equalizing Long/Short market beta via inverse-beta ($1/\beta_i$) weights without box constraints causes ultra-low-beta instruments (e.g., tokenized gold or near-stable assets) to absorb `50%+` of a leg's notional allocation, silently turning a diversified cross-sectional basket into a concentrated single-asset bet.
+
+### 21. Asymmetric `MIN_NOTIONAL` Skew & Naive `ISOLATED` Margin in Paired L/S Baskets
+When asymmetric regime scaling (e.g., bear-market `0.50x` Long / `1.00x` Short) is paired with small pilot capital, silently skipping orders below exchange `MIN_NOTIONAL` drops high-threshold Long legs while Shorts execute — introducing unintended heavy directional skew. Conversely, switching paired market-neutral L/S baskets blindly to `ISOLATED` margin prevents profitable legs from offsetting losing legs during violent spikes, causing premature single-leg liquidations. Prefer `CROSSED` margin inside a dedicated isolated sub-account combined with centralized gross/net exposure caps and exchange ADL quantile monitoring.
+
+### 22. Unconfirmed-Cancel Double-Fills, Abandoned Legs & Throttled Liquidation Feeds
+In paired Long/Short execution, abandoning an unfilled passive Maker leg turns a market-neutral basket into a directional beta bet, while submitting a fallback `IOC` order before exchange confirmation of `GTX` cancellation creates double-fill risk. Filter illiquid candidates upfront via a pre-trade L2 spread/depth gate, execute `GTX → confirmed cancel → price-capped IOC`, and shrink the unmatched opposing leg if a basket still cannot complete. Finally, public exchange liquidation WebSockets are rate-limited (e.g., single largest event per symbol per second) and do not represent total liquidation volume — use them first as cascade cooldown shields for passive entries rather than standalone alpha.

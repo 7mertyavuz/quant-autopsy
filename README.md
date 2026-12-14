@@ -71,11 +71,11 @@ Run the entire suite in under 3 seconds via `PYTHONPATH=src:examples python exam
 
 ---
 
-## 📖 Field Notes: The 17 Silent Traps
+## 📖 Field Notes: The 22 Silent Traps
 
 Read the full curated post-mortem handbook:
-- 🇬🇧 **[17 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
-- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 17 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
+- 🇬🇧 **[22 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
+- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 22 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
 
 Highlights covered in code & docs:
 1. **Charting ≠ Approving Capital** — draw fans freely, deploy `0.0` capital unless OOS empirical coverage & proper CRPS pass.

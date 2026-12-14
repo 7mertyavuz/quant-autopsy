@@ -71,11 +71,11 @@ Tüm paketi 3 saniyenin altında çalıştırın: `PYTHONPATH=src:examples pytho
 
 ---
 
-## 📖 Saha Notları: 17 Sessiz Tuzak
+## 📖 Saha Notları: 22 Sessiz Tuzak
 
 Kapsamlı post-mortem el kitabını okuyun:
-- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 17 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
-- 🇬🇧 **[17 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
+- 🇹🇷 **[1 Dolar Riske Atmadan Önceki 22 Sessiz Tuzak (Türkçe)](docs/QUANT_LESSONS_TR.md)**
+- 🇬🇧 **[22 Silent Traps Before Risking $1 (English)](docs/QUANT_LESSONS_EN.md)**
 
 Kodda ve dokümanlarda öne çıkan başlıklar:
 1. **Çizmek ≠ Sermaye Onaylamak** — dağılım yelpazesi her zaman çizilebilir; ancak örneklem-dışı ampirik kapsama ve proper CRPS geçmeden `0.0` sermaye ayrılır.

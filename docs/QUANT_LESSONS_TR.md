@@ -1,4 +1,4 @@
-# Saha Notları: 1 Dolar Riske Atmadan Önceki 17 Sessiz Tuzak
+# Saha Notları: 1 Dolar Riske Atmadan Önceki 22 Sessiz Tuzak
 
 > Olasılık tahmin motorları, çok-ajanlı Karmaşık Uyarlanabilir Sistem (CAS) piyasa simülasyonları ve çoklu-varlık icra denetimlerinden çıkarılmış gerçek başarısızlık anatomileri.
 
@@ -75,3 +75,22 @@ Kârı korumak için stop seviyesini erken `+0.5%` başabaşa çekmek veya kâr-
 
 ### 17. Şelale Düşüşlerini Shortlama ve Kalibresiz Sigmoid Ölü Bölgesi
 Sert çoklu-bar çöküş şelalelerini körlemesine shortlamak şiddetli V-dönüş squeeze tuzaklarına yakalanır (`~%31` kazanma oranı, net eksi getiri — `10_waterfall_short_and_sigmoid_deadzone.py`). Ayrıca küçük ölçekli çevrimiçi ağırlık çarpımlarını `w^T f` z-skoru olmadan sabit sigmoide sokmak kapıyı `[0.37, 0.52]` "ölü bölgesine" kilitlerken, sağa çarpık getirilerden ham `mean(r)` çıkarmak güncellemelerin çoğunu negatife çevirip kaldıraç çarpanını sistematik olarak `1.0x` altına bastırır. Nedensel kayan z-skoru ve sıfır-merkezli sınırlı ödül dönüşümü kullanın.
+
+---
+
+## Kategori F — Çoklu Deneme, Rejim Karmaşıklığı ve Canlı İcra Tuzakları
+
+### 18. Dar Havuzlu DSR Yanılsaması ve Yeni OOS Kanıtsız Karmaşıklık Şişmesi
+Deflated Sharpe Ratio (DSR) hesabında standart sapma ($\sigma_{\text{SR}}$) yalnızca tek bir betikteki yakın Sharpe'lı aday kümesinden alınırsa dağılım yapay olarak daralır ve DSR sahte biçimde `1.00` çıkar. Tüm araştırma geçmişindeki kümülatif deneme havuzu birleştirildiğinde gerçek istatistiksel güç (ör. `0.95` eşiğinin altında) ortaya çıkar. Benzer şekilde, tarihsel backtest Sharpe'ını artıran karmaşık veya yüksek kaldıraçlı modülleri yeni örneklem-dışı (OOS) veride sıfır katkı üretmelerine rağmen canlıya almak saf seçim yanlılığıdır; doğrulanmamış modüller gerçek emir yetkisi olmadan **gölge modda (shadow mode)** izlenmelidir.
+
+### 19. Bit-Özdeş Replay Paritesi ≠ Piyasa Gerçekliği ve Testnet Markout Yanılsaması
+`$0.000000` backtest/canlı replay paritesi, yüzlerce geçen birim testi ve kesintisiz WebSocket çalışması yalnızca **yazılım determinizmini** kanıtlar; gerçek piyasada net pozitif getiri garanti etmez. Aynı şekilde yapay ve sığ Testnet/Demo emir defterlerinde ölçülen pozitif pasif (GTX) markout rakamları Mainnet'teki ters seçimi (*adverse selection*) temsil etmez; gerçek icra kalitesi ve markout yalnızca Mainnet'te yeterli dolum örneklemiyle ölçülebilir.
+
+### 20. Kutu Kısıtsız Beta-Nötr Ağırlıklandırmada Düşük-Beta Yoğunlaşması
+Long ve Short bacaklarının piyasa betasını eşitlemek için $1/\beta_i$ ölçeklemesi üst/alt kutu kısıtı olmadan uygulandığında, piyasa betası çok düşük olan varlıklar (ör. stabilize/altın tokenları) bir bacağın sermayesinin `%50+` kısmını tek başına yutar. Çeşitlendirilmiş kesitsel sepet fark edilmeden tek varlıklı yoğunlaşmış bir bahse dönüşür.
+
+### 21. Asimetrik `MIN_NOTIONAL` Kayması ve Eşli L/S Sepetlerde Kör `ISOLATED` Marjin
+Ayı rejiminde Long bacağını yarıya indiren asimetrik ölçekleme küçük sermayeyle birleştiğinde, borsa `MIN_NOTIONAL` sınırının altında kalan emirleri sessizce atlamak yalnızca yüksek alt-limitli Long bacakları düşürür ve portföyü istemsizce aşırı Short yönlü hâle getirir. Diğer yandan piyasa-nötr Long/Short sepetlerde körlemesine `ISOLATED` marjine geçmek, sert piyasa sıçramalarında kârdaki bacağın zarardaki bacağı korumasını engeller ve portföy net yatayken tek bacak erken tasfiye olur. Çözüm: ayrı izole alt-hesapta `CROSSED` marjin + merkezi brüt/net maruziyet tavanı + ADL quantile izlemesidir.
+
+### 22. Teyitsiz İptal Çift Dolumu, Terk Edilen Bacaklar ve Kısıtlı Tasfiye Akışları
+Eşli Long/Short icrasında dolmayan pasif Maker bacağını iptal edip terk etmek piyasa-nötr portföyü bir anda yönlü bahse çevirir; buna karşılık `GTX` iptali borsadan kesinleşmeden `IOC` tamamlama emri göndermek çift dolum riski doğurur. Sığ varlıklar emir öncesi L2 spread/derinlik kapısıyla aday havuzundan elenmeli; giriş akışı `GTX → kesin iptal teyidi → tavan fiyatlı IOC → tamamlanmazsa karşı bacağı küçültme` şeklinde kurulmalıdır. Ek olarak kamuya açık borsa tasfiye WebSocket akışları hız sınırlıdır (ör. sembol başı saniyede en büyük 1 olay) ve toplam tasfiye hacmini vermez; bu akış tekil alfa değil, öncelikle pasif girişleri durduran kaskad soğuma kalkanı olarak kullanılmalıdır.
